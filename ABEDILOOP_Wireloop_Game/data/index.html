@@ -1,0 +1,1813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes" />
+    <title>ABEDILOOP</title>
+    <!-- Google Fonts for Sports Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        /* ───────────── RESET & BASE ───────────── */
+        *,
+        *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background-color: #0a0e1a;
+            /* Stadium Background Image */
+            background-image: url('/background.jpg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            min-height: 100dvh; /* Dynamically adjusts for mobile address bars and TV overscan */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px; /* Added padding to prevent TV Overscan cutting off edges */
+            margin: 0;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* ─── LARGE TIMER (TOP-LEFT) ─── */
+        .large-timer {
+            display: block; /* Default to visible if not hidden */
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            font-size: clamp(48px, 8vw, 120px);
+            color: #fff;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+            z-index: 9999;
+            line-height: 1;
+            pointer-events: none; /* Allows clicks to pass through to buttons if needed */
+        }
+        .large-timer.hidden {
+            display: none !important;
+        }
+
+        /* ─── WINNER POP-UP (TOP-CENTRE, REPOSITIONED) ─── */
+        .winner-popup {
+            position: fixed;
+            top: clamp(10px, 3vh, 30px); /* Repositioned higher to avoid title overlap */
+            left: 50%;
+            transform: translateX(-50%); /* Centered horizontally */
+            background: rgba(0, 0, 0, 0.85);
+            padding: 20px 40px;
+            border-radius: 24px;
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            z-index: 10000;
+            text-align: center;
+            box-shadow: 0 0 80px rgba(0, 0, 0, 0.8);
+            pointer-events: none; /* Allows clicks to pass through to Reset button */
+        }
+        .winner-popup .winner-text {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            font-size: clamp(36px, 6vw, 80px);
+            color: #fff;
+            text-shadow: 0 0 30px rgba(255, 215, 0, 0.6), 0 4px 10px rgba(0, 0, 0, 0.8);
+            line-height: 1.2;
+        }
+        .winner-popup.hidden {
+            display: none !important;
+        }
+
+        /* ───────────── APP CONTAINER ───────────── */
+        #app {
+            position: relative;
+            z-index: 1;
+            width: 98%; /* Slightly wider to maximize TV real estate, but safe due to body padding */
+            max-width: 1400px;
+            margin: 0 auto;
+            transition: opacity 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 10px 0; /* Internal padding to ensure top elements are safe */
+            box-sizing: border-box;
+        }
+
+        /* ───────────── LOGIN SCREEN ───────────── */
+        #loginScreen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 70dvh;
+            text-align: center;
+            padding: 20px;
+            animation: fadeUp 0.6s ease;
+        }
+        #loginScreen.hidden {
+            display: none;
+        }
+        @keyframes fadeUp {
+            0% {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .login-card {
+            background: rgba(12, 17, 33, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 48px;
+            padding: 48px 40px 44px;
+            width: 100%;
+            max-width: 420px;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.8);
+            position: relative;
+            overflow: hidden;
+        }
+        .login-card h1 {
+            font-size: clamp(1.8rem, 5vw, 2.2rem);
+            font-weight: 700;
+            letter-spacing: 2px;
+            background: linear-gradient(135deg, #4fc3f7, #2979ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 6px;
+        }
+        .login-card label {
+            display: block;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: rgba(255, 255, 255, 0.5);
+            margin-bottom: 6px;
+            text-align: left;
+        }
+        .login-card input, .login-card select {
+            width: 100%;
+            padding: 14px 18px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            color: #fff;
+            font-size: 1.1rem;
+            font-weight: 500;
+            letter-spacing: 1px;
+            text-align: left;
+            outline: none;
+            transition: border 0.25s, box-shadow 0.25s;
+            margin-bottom: 14px;
+            font-family: 'Rajdhani', sans-serif;
+        }
+        .login-card select {
+            appearance: none;
+            -webkit-appearance: none;
+            background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23FFFFFF%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E");
+            background-repeat: no-repeat;
+            background-position: right 18px top 50%;
+            background-size: 12px auto;
+        }
+        .login-card select option {
+            background: #0c1121;
+            color: #fff;
+        }
+        .login-card input:focus, .login-card select:focus {
+            border-color: rgba(79, 195, 247, 0.5);
+            box-shadow: 0 0 30px rgba(79, 195, 247, 0.08);
+        }
+        .login-card input::placeholder {
+            color: rgba(255, 255, 255, 0.2);
+            font-weight: 300;
+        }
+        .login-error {
+            color: #ff6b6b;
+            font-size: 0.85rem;
+            margin-top: 16px;
+            min-height: 24px;
+            font-weight: 500;
+            transition: opacity 0.25s;
+        }
+        .login-error.hidden {
+            opacity: 0;
+        }
+        .login-card .btn-login {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 16px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            background: linear-gradient(135deg, #0B6EFF, #39A0FF);
+            color: #fff;
+            cursor: pointer;
+            transition: transform 0.15s, box-shadow 0.25s;
+            box-shadow: 0 8px 24px rgba(11, 110, 255, 0.3);
+            position: relative;
+            font-family: 'Rajdhani', sans-serif;
+        }
+        .login-card .btn-login:active {
+            transform: scale(0.97);
+        }
+        .login-card .btn-login:hover {
+            box-shadow: 0 12px 32px rgba(11, 110, 255, 0.4);
+        }
+        .login-card .btn-login:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .login-stage {
+            display: block;
+        }
+        .login-stage.hidden {
+            display: none !important;
+        }
+
+        /* ───────────── SCOREBOARD ───────────── */
+        #scoreboard {
+            display: none;
+            animation: fadeUp 0.5s ease;
+            width: 100%;
+        }
+        #scoreboard.visible {
+            display: block;
+        }
+
+        /* ─── TRANSPARENT MAIN CONTAINER ─── */
+        .sb-container {
+            width: 100%;
+            background: transparent; /* Fully transparent */
+            backdrop-filter: none;   /* No blur */
+            padding: 10px 5px 20px; /* Reduced side padding to maximize width on TVs */
+            box-shadow: none;        /* No shadow */
+            border: none;            /* No border */
+            box-sizing: border-box;
+            position: relative;      /* Anchor for the absolute badge */
+        }
+
+        /* ─── TITLE BAR ─── */
+        .sb-title-container {
+            display: block;
+            width: fit-content;
+            margin: 0 auto 20px auto;
+            border-radius: 999px;
+            background: linear-gradient(180deg, #F7F7F7, #D7D7D7);
+            padding: clamp(6px, 1vh, 14px) clamp(20px, 6vw, 45px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            position: relative;
+            overflow: hidden;
+            text-align: center;
+        }
+        .sb-title-container::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 55%;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0) 100%);
+            pointer-events: none;
+            border-radius: 999px 999px 0 0;
+        }
+        .sb-title-text {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            font-size: clamp(1.2rem, 4vw, 2.4rem);
+            color: #000;
+            letter-spacing: 4px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+            position: relative;
+            z-index: 1;
+            line-height: 1.2;
+        }
+
+        /* ─── BEST SCORE BADGE (STRIPPED DOWN) ─── */
+        .best-score-badge {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            z-index: 9999;
+            gap: 2px;
+            text-align: center;
+        }
+        .badge-heading {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: clamp(14px, 1.5vw, 18px);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #fff;
+            text-shadow: 0 2px 6px rgba(0,0,0,0.9);
+        }
+        .badge-name {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(24px, 3vw, 34px);
+            font-weight: 700;
+            color: #fff;
+            text-shadow: 0 2px 6px rgba(0,0,0,0.9);
+            line-height: 1.2;
+            text-transform: uppercase;
+        }
+        .badge-touches {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(16px, 2vw, 20px);
+            font-weight: 700;
+            color: #fff;
+            text-shadow: 0 2px 6px rgba(0,0,0,0.9);
+        }
+
+        /* ─── SCOREBOARD HEADER ─── */
+        .sb-header {
+            display: flex;
+            width: 100%;
+            border-radius: 12px;
+            overflow: hidden;
+            height: clamp(50px, 6.5vh, 70px);
+            margin-bottom: clamp(8px, 1.5vh, 20px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            position: relative;
+        }
+        .hdr-section {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex: 1;
+            padding: 0 10px;
+            position: relative;
+            font-weight: 700;
+        }
+        .hdr-section::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 50%;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.25) 0%, rgba(255, 255, 255, 0) 100%);
+            pointer-events: none;
+        }
+        .hdr-blue {
+            background: linear-gradient(135deg, #0B6EFF, #39A0FF);
+            color: #fff;
+            flex: 1;
+            flex-direction: column;
+        }
+        .hdr-silver {
+            background: linear-gradient(180deg, #F7F7F7, #D7D7D7);
+            color: #000;
+            flex: 1.5;
+            flex-direction: column;
+            padding: 5px 15px;
+            text-align: center;
+        }
+        .hdr-red {
+            background: linear-gradient(135deg, #D62828, #FF4B4B);
+            color: #fff;
+            flex: 1;
+            flex-direction: column;
+        }
+        
+        .team-name-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+        }
+        .team-name {
+            font-size: clamp(0.9rem, 2.5vw, 1.4rem);
+            font-weight: 700;
+            text-align: center;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 100%;
+            font-family: 'Rajdhani', sans-serif;
+        }
+
+        /* ─── SILVER CELL STATUS (UPDATED) ─── */
+        .game-status {
+            font-size: clamp(1.2rem, 2vw, 1.8rem);
+            font-weight: 700;
+            color: #000;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        /* ─── STATISTICS ROWS ─── */
+        .stats-grid {
+            display: flex;
+            flex-direction: column;
+            gap: clamp(16px, 3vh, 30px); /* Increased gap */
+            margin: 0 0 20px;
+        }
+        .stat-row {
+            display: flex;
+            width: 100%;
+            border-radius: 12px;
+            overflow: hidden;
+            height: clamp(50px, 7vh, 70px); /* Increased height */
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            position: relative;
+        }
+        .stat-col {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 5px;
+            position: relative;
+            height: 100%;
+        }
+        /* Glossy overlay */
+        .stat-col::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 50%;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.25) 0%, rgba(255, 255, 255, 0) 100%);
+            pointer-events: none;
+            border-radius: 12px 12px 0 0;
+        }
+        .stat-left {
+            flex: 1;
+            background: linear-gradient(135deg, #0B6EFF, #39A0FF);
+            color: #fff;
+            font-size: clamp(1rem, 2.5vw, 1.6rem);
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+        }
+        .stat-label {
+            flex: 2;
+            background: linear-gradient(180deg, #F7F7F7, #D7D7D7);
+            color: #000;
+            font-size: clamp(0.5rem, 1.2vw, 1rem);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 700;
+            text-align: center;
+        }
+        .stat-right {
+            flex: 1;
+            background: linear-gradient(135deg, #D62828, #FF4B4B);
+            color: #fff;
+            font-size: clamp(1rem, 2.5vw, 1.6rem);
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+        }
+        .stat-left.warning, .stat-right.warning {
+            animation: blinkWarning 0.6s ease-in-out infinite alternate;
+        }
+        @keyframes blinkWarning {
+            0% { opacity: 1; }
+            100% { opacity: 0.3; }
+        }
+
+        /* ─── CONTROLS ─── */
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            margin-top: 10px;
+            position: relative;
+            z-index: 1;
+            flex-wrap: wrap;
+        }
+        .controls .btn {
+            padding: 12px 32px;
+            border: none;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: transform 0.15s, box-shadow 0.25s, opacity 0.3s;
+            min-width: 120px;
+            font-family: 'Rajdhani', sans-serif;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+        .btn-play {
+            background: linear-gradient(135deg, #0B6EFF, #39A0FF);
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+        .btn-play:active {
+            transform: scale(0.95);
+        }
+        .btn-play:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .btn-play.pulse {
+            animation: pulseBtn 1.8s ease-in-out infinite;
+        }
+        @keyframes pulseBtn {
+            0%, 100% { box-shadow: 0 4px 10px rgba(11, 110, 255, 0.3); }
+            50% { box-shadow: 0 4px 25px rgba(11, 110, 255, 0.6); }
+        }
+        .btn-reset {
+            background: linear-gradient(135deg, #D62828, #FF4B4B);
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+        .btn-reset:active {
+            transform: scale(0.95);
+        }
+        .btn-reset:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .btn-reset.hidden {
+            display: none;
+        }
+        .btn-sounds {
+            background: linear-gradient(135deg, #0B6EFF, #39A0FF);
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+        .btn-sounds:active {
+            transform: scale(0.95);
+        }
+        .btn-sounds:hover {
+            box-shadow: 0 4px 15px rgba(11, 110, 255, 0.4);
+        }
+
+        /* ─── CONNECTION STATUS (WIFI) ─── */
+        .conn-status {
+            position: fixed;
+            bottom: 18px;
+            right: 24px;
+            background: transparent; /* Dark background removed */
+            backdrop-filter: none;   /* Blur removed */
+            padding: 8px 12px;
+            border-radius: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        #wifiIcon {
+            width: clamp(30px, 4vw, 60px);
+            height: auto;
+            display: block;
+            /* Added white glow to ensure visibility against dark backgrounds */
+            filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.8));
+        }
+
+        /* ─── TOUCH FLASH ─── */
+        .touch-flash {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 999;
+            background: radial-gradient(circle at center, rgba(255, 215, 0, 0.1), transparent 70%);
+            opacity: 0;
+            transition: opacity 0.05s;
+        }
+        .touch-flash.active {
+            opacity: 1;
+            transition: opacity 0s;
+        }
+
+        /* ─── RESPONSIVE ─── */
+        @media (max-width: 820px) {
+            body {
+                padding: 12px;
+            }
+            .sb-container {
+                padding: 0 2px 10px;
+            }
+            .hdr-section {
+                padding: 0 6px;
+            }
+            .controls .btn {
+                padding: 10px 20px;
+                min-width: 100px;
+                font-size: 0.8rem;
+            }
+            .login-card {
+                padding: 32px 24px 28px;
+            }
+        }
+
+        @media (max-width: 540px) {
+            body {
+                padding: 8px;
+            }
+            .sb-container {
+                padding: 0 0 8px;
+            }
+            .hdr-silver {
+                flex: 1;
+                padding: 2px 6px;
+            }
+            .controls {
+                gap: 10px;
+            }
+            .controls .btn {
+                padding: 8px 14px;
+                min-width: 70px;
+                font-size: 0.6rem;
+                border-radius: 30px;
+            }
+            .login-card {
+                padding: 24px 16px 20px;
+                border-radius: 32px;
+            }
+            .login-card input, .login-card select {
+                font-size: 0.95rem;
+                padding: 12px 14px;
+            }
+            .stat-row .stat-col::after {
+                height: 40%;
+            }
+
+            /* Mobile Timer Scaling */
+            .large-timer {
+                font-size: clamp(32px, 6vw, 60px);
+                top: 10px;
+                left: 10px;
+            }
+
+            /* Mobile Best Score Scaling */
+            .best-score-badge {
+                top: 10px;
+                right: 10px;
+            }
+            .badge-heading {
+                font-size: 12px;
+            }
+            .badge-name {
+                font-size: 20px;
+            }
+            .badge-touches {
+                font-size: 14px;
+            }
+
+            /* Mobile Winner Pop-up Scaling */
+            .winner-popup {
+                top: clamp(10px, 2vh, 20px);
+                padding: 15px 25px;
+            }
+            .winner-popup .winner-text {
+                font-size: clamp(24px, 5vw, 50px);
+            }
+
+            /* Mobile Connection Status Scaling */
+            #wifiIcon {
+                width: clamp(24px, 5vw, 40px);
+            }
+            .conn-status {
+                padding: 4px 8px;
+                bottom: 8px;
+                right: 10px;
+            }
+
+            /* Mobile Stats Rows Scaling */
+            .stat-row {
+                height: clamp(40px, 6vh, 50px);
+            }
+            .stats-grid {
+                gap: clamp(10px, 2vh, 16px);
+            }
+        }
+
+        /* ─── HIGH RESOLUTION SCREENS (TVs, 4K Monitors) ─── */
+        @media (min-width: 1800px) {
+            #app {
+                max-width: 1600px;
+            }
+            .sb-container {
+                padding: 20px 20px 30px;
+            }
+        }
+
+        /* ─── SOUNDS MODAL ─── */
+        .sounds-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10001;
+            backdrop-filter: blur(4px);
+        }
+        .sounds-modal-overlay.hidden {
+            display: none !important;
+        }
+        .sounds-modal-box {
+            background: rgba(12, 17, 33, 0.95);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 24px;
+            padding: 32px 36px;
+            max-width: 420px;
+            width: 90%;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.8);
+            position: relative;
+        }
+        .sounds-modal-title {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            font-size: clamp(1.1rem, 3vw, 1.5rem);
+            color: #fff;
+            text-align: center;
+            margin-bottom: 24px;
+            letter-spacing: 2px;
+        }
+        .sounds-modal-option {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 18px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 14px;
+            margin-bottom: 12px;
+            transition: border-color 0.25s;
+        }
+        .sounds-modal-option:hover {
+            border-color: rgba(79, 195, 247, 0.3);
+        }
+        .sounds-modal-option-label {
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 700;
+            font-size: clamp(0.9rem, 2vw, 1.1rem);
+            color: #fff;
+            letter-spacing: 1px;
+        }
+        .sounds-modal-toggle-btn {
+            padding: 8px 20px;
+            border: none;
+            border-radius: 30px;
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 700;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: transform 0.15s, box-shadow 0.25s;
+            min-width: 90px;
+        }
+        .sounds-modal-toggle-btn:active {
+            transform: scale(0.95);
+        }
+        .sounds-modal-toggle-btn.muted {
+            background: linear-gradient(135deg, #D62828, #FF4B4B);
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(214, 40, 40, 0.3);
+        }
+        .sounds-modal-toggle-btn.unmuted {
+            background: linear-gradient(135deg, #0B6EFF, #39A0FF);
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(11, 110, 255, 0.3);
+        }
+        .sounds-modal-close-btn {
+            display: block;
+            margin: 16px auto 0;
+            padding: 10px 32px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 30px;
+            background: transparent;
+            color: rgba(255, 255, 255, 0.6);
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 700;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: background 0.25s, color 0.25s;
+        }
+        .sounds-modal-close-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ─── LARGE TIMER (TOP-LEFT) ─── -->
+    <div id="largeTimer" class="large-timer hidden">60</div>
+
+    <!-- ─── WINNER POP-UP (TOP-CENTRE, REPOSITIONED) ─── -->
+    <div id="winnerPopup" class="winner-popup hidden">
+        <div class="winner-text" id="winnerText">DRAW</div>
+    </div>
+
+    <!-- ─── TOUCH FLASH OVERLAY ─── -->
+    <div id="touchFlash" class="touch-flash"></div>
+
+    <!-- ─── CONNECTION STATUS (WIFI IMAGE REPLACEMENT) ─── -->
+    <div class="conn-status" id="connStatus">
+        <img id="wifiIcon" src="/wifi-connected.png" alt="WiFi">
+    </div>
+
+    <!-- ─── APP ─── -->
+    <div id="app">
+
+        <!-- ─── LOGIN SCREEN ─── -->
+        <div id="loginScreen">
+            <div class="login-card">
+                <h1>ABEDILOOP</h1>
+                
+                <!-- Stage 1: Player 1 Login -->
+                <div id="loginStage1" class="login-stage">
+                    <form id="loginForm1" autocomplete="off">
+                        <label for="playerNameInput1">Player 1 Name</label>
+                        <input type="text" id="playerNameInput1" placeholder="Enter Player 1 name" maxlength="20" autofocus />
+                        
+                        <label for="levelSelect">Difficulty</label>
+                        <select id="levelSelect">
+                            <option value="1">EASY (60s)</option>
+                            <option value="2">MEDIUM (45s)</option>
+                            <option value="3">HARD 3 (30s)</option>
+                        </select>
+                        
+                        <div id="loginError" class="login-error hidden">Invalid registration!</div>
+                        <button type="submit" class="btn-login" id="loginBtn1">Player 1 Login</button>
+                    </form>
+                </div>
+
+                <!-- Stage 2: Player 2 Login -->
+                <div id="loginStage2" class="login-stage hidden">
+                    <form id="loginForm2" autocomplete="off">
+                        <label for="playerNameInput2">Player 2 Name</label>
+                        <input type="text" id="playerNameInput2" placeholder="Enter Player 2 name" maxlength="20" />
+                        
+                        <div id="loginError2" class="login-error hidden">Invalid registration!</div>
+                        <button type="submit" class="btn-login" id="loginBtn2">Player 2 Login</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- ─── SCOREBOARD ─── -->
+        <div id="scoreboard">
+            <div class="sb-container">
+                
+                <!-- TITLE BAR -->
+                <div class="sb-title-container">
+                    <div class="sb-title-text">ABEDILOOP</div>
+                </div>
+
+                <!-- BEST SCORE BADGE (TEXT ONLY) -->
+                <div class="best-score-badge" id="bestScoreBadge">
+                    <div class="badge-heading">HIGHEST SCORE</div>
+                    <div class="badge-name" id="bestScoreName">—</div>
+                    <div class="badge-touches" id="bestScoreTouches"></div>
+                </div>
+
+                <!-- HEADER: Player Names Only -->
+                <div class="sb-header">
+                    <div class="hdr-section hdr-blue" id="teamBlockP1">
+                        <div class="team-name-wrapper">
+                            <span class="team-name" id="playerNameP1">Player 1</span>
+                        </div>
+                    </div>
+                    <!-- SILVER CELL SIMPLIFIED: Only status text -->
+                    <div class="hdr-section hdr-silver">
+                        <div class="game-status" id="gameStateLabel">READY</div>
+                    </div>
+                    <div class="hdr-section hdr-red" id="teamBlockP2">
+                        <div class="team-name-wrapper">
+                            <span class="team-name" id="playerNameP2">Player 2</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- STATS ROWS (ELAPSED REMOVED) -->
+                <div class="stats-grid">
+                    <!-- REMAINING -->
+                    <div class="stat-row">
+                        <div class="stat-col stat-left" id="remainingP1">60</div>
+                        <div class="stat-col stat-label">REMAINING</div>
+                        <div class="stat-col stat-right" id="remainingP2">60</div>
+                    </div>
+                    <!-- TOUCHES -->
+                    <div class="stat-row">
+                        <div class="stat-col stat-left" id="touchesP1">0</div>
+                        <div class="stat-col stat-label">TOUCHES</div>
+                        <div class="stat-col stat-right" id="touchesP2">0</div>
+                    </div>
+                    <!-- POSITION -->
+                    <div class="stat-row" id="positionRow">
+                        <div class="stat-col stat-left" id="positionP1">—</div>
+                        <div class="stat-col stat-label">POSITION</div>
+                        <div class="stat-col stat-right" id="positionP2">—</div>
+                    </div>
+                </div>
+
+                <!-- CONTROLS -->
+                <div class="controls">
+                    <button class="btn btn-play" id="btnPlay">▶ PLAY</button>
+                    <button class="btn btn-reset hidden" id="btnReset">⟳ Reset</button>
+                    <button class="btn btn-sounds" id="btnSounds">🔊 SOUNDS</button>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ─── SOUNDS MODAL ─── -->
+    <div id="soundsModal" class="sounds-modal-overlay hidden">
+        <div class="sounds-modal-box">
+            <div class="sounds-modal-title">SOUND SETTINGS</div>
+            
+            <!-- Option 1: Mute Playback Music -->
+            <div class="sounds-modal-option">
+                <span class="sounds-modal-option-label">Playback Music</span>
+                <button class="sounds-modal-toggle-btn muted" id="toggleMusicBtn">MUTE</button>
+            </div>
+            
+            <!-- Option 2: Mute Sound Effects -->
+            <div class="sounds-modal-option">
+                <span class="sounds-modal-option-label">Sound Effects</span>
+                <button class="sounds-modal-toggle-btn muted" id="toggleSfxBtn">MUTE</button>
+            </div>
+            
+            <button class="sounds-modal-close-btn" id="closeSoundsModal">CLOSE</button>
+        </div>
+    </div>
+
+    <!-- Background Music Element (Hidden) -->
+    <audio id="bgMusic" loop preload="auto" style="display: none;">
+        <source src="/background.mp3" type="audio/mpeg">
+        Your browser does not support the audio element.
+    </audio>
+
+    <script>
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        //  DASHBOARD – Vanilla JS + WebSocket + Web Audio
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+        (function() {
+            'use strict';
+
+            // ─── DOM refs ───
+            const loginScreen = document.getElementById('loginScreen');
+            const scoreboard = document.getElementById('scoreboard');
+            const loginStage1 = document.getElementById('loginStage1');
+            const loginStage2 = document.getElementById('loginStage2');
+            
+            const loginForm1 = document.getElementById('loginForm1');
+            const playerNameInput1 = document.getElementById('playerNameInput1');
+            const loginBtn1 = document.getElementById('loginBtn1');
+            const levelSelect = document.getElementById('levelSelect');
+            
+            const loginForm2 = document.getElementById('loginForm2');
+            const playerNameInput2 = document.getElementById('playerNameInput2');
+            const loginBtn2 = document.getElementById('loginBtn2');
+            
+            const loginError = document.getElementById('loginError');
+
+            const playerNameP1 = document.getElementById('playerNameP1');
+            const playerNameP2 = document.getElementById('playerNameP2');
+            const teamBlockP1 = document.getElementById('teamBlockP1');
+            const teamBlockP2 = document.getElementById('teamBlockP2');
+            const positionRow = document.getElementById('positionRow');
+
+            const remainingP1 = document.getElementById('remainingP1');
+            const remainingP2 = document.getElementById('remainingP2');
+            const touchesP1 = document.getElementById('touchesP1');
+            const touchesP2 = document.getElementById('touchesP2');
+            const positionP1 = document.getElementById('positionP1');
+            const positionP2 = document.getElementById('positionP2');
+            const gameStateLabel = document.getElementById('gameStateLabel');
+            const btnPlay = document.getElementById('btnPlay');
+            const btnReset = document.getElementById('btnReset');
+
+            // Best Score DOM refs
+            const bestScoreName = document.getElementById('bestScoreName');
+            const bestScoreTouches = document.getElementById('bestScoreTouches');
+
+            // Large Timer DOM ref
+            const largeTimer = document.getElementById('largeTimer');
+
+            // Winner Pop-up DOM refs
+            const winnerPopup = document.getElementById('winnerPopup');
+            const winnerText = document.getElementById('winnerText');
+
+            // Wi-Fi Connection Image DOM ref (replaced dot & label)
+            const wifiIcon = document.getElementById('wifiIcon');
+
+            const touchFlash = document.getElementById('touchFlash');
+
+            // ─── Sounds Modal DOM refs ───
+            const btnSounds = document.getElementById('btnSounds');
+            const soundsModal = document.getElementById('soundsModal');
+            const toggleMusicBtn = document.getElementById('toggleMusicBtn');
+            const toggleSfxBtn = document.getElementById('toggleSfxBtn');
+            const closeSoundsModal = document.getElementById('closeSoundsModal');
+
+            // ─── Mute state ───
+            let isMusicMuted = false;
+            let isSfxMuted = false;
+
+            // ─── Sounds Modal helpers ───
+            function updateMusicToggleUI() {
+                if (isMusicMuted) {
+                    toggleMusicBtn.textContent = 'UNMUTE';
+                    toggleMusicBtn.className = 'sounds-modal-toggle-btn unmuted';
+                } else {
+                    toggleMusicBtn.textContent = 'MUTE';
+                    toggleMusicBtn.className = 'sounds-modal-toggle-btn muted';
+                }
+            }
+            function updateSfxToggleUI() {
+                if (isSfxMuted) {
+                    toggleSfxBtn.textContent = 'UNMUTE';
+                    toggleSfxBtn.className = 'sounds-modal-toggle-btn unmuted';
+                } else {
+                    toggleSfxBtn.textContent = 'MUTE';
+                    toggleSfxBtn.className = 'sounds-modal-toggle-btn muted';
+                }
+            }
+
+            function openSoundsModal() {
+                soundsModal.classList.remove('hidden');
+            }
+            function closeSoundsModalHandler() {
+                soundsModal.classList.add('hidden');
+            }
+
+            // ─── Sounds Modal event listeners ───
+            btnSounds.addEventListener('click', function() {
+                openSoundsModal();
+            });
+
+            toggleMusicBtn.addEventListener('click', function() {
+                isMusicMuted = !isMusicMuted;
+                if (bgMusic) {
+                    bgMusic.muted = isMusicMuted;
+                }
+                updateMusicToggleUI();
+            });
+
+            toggleSfxBtn.addEventListener('click', function() {
+                isSfxMuted = !isSfxMuted;
+                updateSfxToggleUI();
+            });
+
+            closeSoundsModal.addEventListener('click', function() {
+                closeSoundsModalHandler();
+            });
+
+            // Close modal when clicking outside the box
+            soundsModal.addEventListener('click', function(e) {
+                if (e.target === soundsModal) {
+                    closeSoundsModalHandler();
+                }
+            });
+
+            // ─── Background Music Logic ───
+            const bgMusic = document.getElementById('bgMusic');
+            let bgMusicStarted = false;
+
+            function startBackgroundMusic() {
+                if (bgMusicStarted) return;
+                if (!bgMusic) return;
+                bgMusic.volume = 0.3; // 30% volume so it doesn't drown out sound effects
+                bgMusic.play().then(() => {
+                    bgMusicStarted = true;
+                    console.log('Background music started successfully');
+                }).catch(e => {
+                    // Quietly wait for a user click; the global listener will retry
+                    console.log('Waiting for user interaction to start background music...');
+                });
+            }
+
+            // ─── Audio Context & Melody Data ───
+            let audioCtx = null;
+            const melodies = {
+                'touch': [80, 800],
+                'beep': [100, 1000],
+                'success': [200, 300, 200, 400, 200, 500, 300, 600],
+                'error': [300, 200, 300, 150],
+                'gameover': [300, 300, 300, 200, 300, 250, 400, 200],
+                'victory': [150, 523, 150, 659, 150, 784, 200, 1047]
+            };
+
+            function resumeAudioContext() {
+                if (audioCtx && audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+            }
+
+            // Called on user interaction (login or play)
+            function ensureAudioContext() {
+                if (!audioCtx) {
+                    try {
+                        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                    } catch (e) {
+                        console.warn('Web Audio not supported');
+                        return false;
+                    }
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+                return true;
+            }
+
+            // ─── Play Sound function ───
+            function playSound(eventName) {
+                // If sound effects are muted, skip playing
+                if (isSfxMuted) return;
+
+                if (!audioCtx) {
+                    // Try to create and resume immediately
+                    ensureAudioContext();
+                    if (!audioCtx) return;
+                }
+                // Ensure context is running
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+
+
+                const melody = melodies[eventName];
+                if (!melody) return;
+
+                // For single-note events (touch, beep) we treat as one note
+                if (eventName === 'touch' || eventName === 'beep') {
+                    const duration = melody[0];
+                    const freq = melody[1];
+                    playTone(freq, duration, audioCtx.currentTime);
+                    return;
+                }
+
+                // For melodies (multiple notes)
+                let startTime = audioCtx.currentTime + 0.05; // slight initial delay
+                for (let i = 0; i < melody.length; i += 2) {
+                    const durMs = melody[i];
+                    const freq = melody[i + 1];
+                    if (freq > 0) {
+                        playTone(freq, durMs, startTime);
+                    }
+                    // Add a 50ms gap between notes (like the firmware's delay(duration+50))
+                    startTime += (durMs + 50) / 1000;
+                }
+            }
+
+            function playTone(frequency, durationMs, startTime) {
+                if (!audioCtx) return;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.value = frequency;
+                gain.gain.setValueAtTime(0.9, startTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, startTime + durationMs / 1000);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(startTime);
+                osc.stop(startTime + durationMs / 1000);
+            }
+
+            // ─── state ───
+            let ws = null;
+            let reconnectTimer = null;
+            let isConnected = false;
+            let myPlayerId = null; // Kept for compatibility
+            let player1Name = 'Player 1';
+            let player2Name = 'Player 2';
+            let loginStep = 1; // 1 = waiting for P1, 2 = waiting for P2
+            let gameState = {
+                player1: { elapsed: 0, remaining: 60, touches: 0, status: 'waiting', position: null },
+                player2: { elapsed: 0, remaining: 60, touches: 0, status: 'waiting', position: null },
+                activePlayer: null, // '1' or '2'
+                gamePhase: 'idle', // idle | p1_ready | p1_playing | p2_ready | p2_playing | done
+                winner: null,
+                runner: null,
+                resetVisible: false,
+                bestPlayerName: '—',
+                bestTouches: 0
+            };
+
+            // ─── Winner pop-up tracking ───
+            let lastWinnerText = ''; // To avoid duplicate pop-up restarts
+
+            // ─── helpers ───
+            function fmtTime(sec) {
+                const m = Math.floor(sec / 60);
+                const s = Math.floor(sec % 60);
+                return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+            }
+
+            // ─── UPDATED updateGameStateLabel ───
+            function updateGameStateLabel() {
+                const phase = gameState.gamePhase;
+                let labelText = 'READY'; // Default for idle/ready
+
+                if (phase === 'p1_ready' || phase === 'p2_ready') {
+                    labelText = 'READY';
+                } else if (phase === 'p1_playing' || phase === 'p2_playing') {
+                    labelText = 'PLAYING';
+                } else if (phase === 'done') {
+                    labelText = 'FINISHED';
+                }
+                
+                gameStateLabel.textContent = labelText;
+            }
+
+            function updateUI() {
+                const p1 = gameState.player1;
+                const p2 = gameState.player2;
+
+                // Update stat values (no elapsed)
+                remainingP1.textContent = Math.ceil(p1.remaining);
+                remainingP2.textContent = Math.ceil(p2.remaining);
+                touchesP1.textContent = p1.touches;
+                touchesP2.textContent = p2.touches;
+
+                // Positions row (always visible, updates automatically)
+                positionRow.style.display = 'flex';
+                positionP1.textContent = p1.position || '—';
+                positionP2.textContent = p2.position || '—';
+
+                // Game state label (simplified)
+                updateGameStateLabel();
+
+                // Timer warning
+                remainingP1.classList.toggle('warning', p1.remaining <= 10 && p1.remaining > 0);
+                remainingP2.classList.toggle('warning', p2.remaining <= 10 && p2.remaining > 0);
+
+                // Play button
+                const canPlay = (gameState.gamePhase === 'p1_ready' || gameState.gamePhase === 'p2_ready');
+                const isPlaying = (gameState.gamePhase === 'p1_playing' || gameState.gamePhase === 'p2_playing');
+                const isDone = gameState.gamePhase === 'done';
+
+                if (isDone) {
+                    btnPlay.innerHTML = '<img src="/download-icon.png" alt="Download" style="width: 18px; height: 18px; margin-right: 8px; vertical-align: middle;"> DOWNLOAD RESULTS';
+                    btnPlay.disabled = false;
+                    btnPlay.classList.remove('pulse');
+                } else {
+                    btnPlay.disabled = !(canPlay && !isPlaying && !isDone);
+                    btnPlay.textContent = (isPlaying ? '⏳' : '▶ PLAY');
+                    btnPlay.classList.toggle('pulse', !btnPlay.disabled && !isDone);
+                }
+
+                // Reset button
+                btnReset.classList.toggle('hidden', !gameState.resetVisible);
+                if (gameState.resetVisible) {
+                    btnReset.textContent = '⟳ Reset Game';
+                }
+
+                // Wi-Fi Connection Status Update
+                wifiIcon.src = isConnected ? '/wifi-connected.png' : '/wifi-disconnected.png';
+
+                // ─── BEST SCORE UPDATE ───
+                const bestName = gameState.bestPlayerName || '—';
+                const bestTouches = gameState.bestTouches || 0;
+                bestScoreName.textContent = bestName;
+                bestScoreTouches.textContent = bestTouches > 0 ? `${bestTouches} TOUCHES` : '';
+            }
+
+            // ─── Name update ───
+            function updatePlayerNames() {
+                playerNameP1.textContent = player1Name;
+                playerNameP2.textContent = player2Name;
+            }
+
+            // ─── WebSocket ───
+            function connectWebSocket() {
+                const url = 'ws://192.168.4.1:81/ws';
+                try {
+                    ws = new WebSocket(url);
+                } catch (e) {
+                    scheduleReconnect();
+                    return;
+                }
+
+                ws.onopen = function() {
+                    isConnected = true;
+                    console.log('[WS] connected');
+                    updateUI();
+                };
+
+                ws.onmessage = function(e) {
+                    try {
+                        const msg = JSON.parse(e.data);
+                        handleMessage(msg);
+                    } catch (err) {
+                        // Fallback for raw text CSV
+                        console.warn('[WS] parse error, checking for raw CSV text...');
+                        if (typeof e.data === 'string' && e.data.startsWith('Game,Participants')) {
+                            downloadCSV(e.data);
+                        }
+                    }
+                };
+
+                ws.onclose = function() {
+                    isConnected = false;
+                    console.log('[WS] disconnected');
+                    updateUI();
+                    scheduleReconnect();
+                };
+
+                ws.onerror = function(err) {
+                    console.warn('[WS] error', err);
+                };
+            }
+
+            function scheduleReconnect() {
+                if (reconnectTimer) clearTimeout(reconnectTimer);
+                reconnectTimer = setTimeout(function() {
+                    console.log('[WS] reconnecting…');
+                    connectWebSocket();
+                }, 2000);
+            }
+
+            function send(obj) {
+                if (ws && ws.readyState === WebSocket.OPEN) {
+                    ws.send(JSON.stringify(obj));
+                } else {
+                    console.warn('[WS] not open, message dropped', obj);
+                }
+            }
+
+            function sendPlay() {
+                send({ type: 'play' });
+            }
+
+            function sendReset() {
+                send({ type: 'reset' });
+            }
+            
+            function sendDownloadResults() {
+                send({ type: 'download_results' });
+            }
+
+            function mapDurationToLevel(value) {
+                switch (String(value).trim()) {
+                    case '60':
+                        return 'EASY';
+                    case '45':
+                        return 'MEDIUM';
+                    case '30':
+                        return 'HARD';
+                    default:
+                        return value;
+                }
+            }
+
+            function transformCsvDurationColumn(csvString) {
+                const lines = csvString.split(/\r?\n/);
+                if (lines.length === 0) return csvString;
+
+                const headers = lines[0].split(',');
+                const durationIndex = headers.findIndex(header => header.trim().toUpperCase().startsWith('DURATION'));
+                if (durationIndex < 0) return csvString;
+
+                return lines.map((line, index) => {
+                    if (index === 0 || !line.trim()) return line;
+                    const columns = line.split(',');
+                    if (columns.length > durationIndex) {
+                        columns[durationIndex] = mapDurationToLevel(columns[durationIndex]);
+                    }
+                    return columns.join(',');
+                }).join('\r\n');
+            }
+
+            function downloadCSV(csvString) {
+                const transformedCsv = transformCsvDurationColumn(csvString);
+                const blob = new Blob([transformedCsv], { type: 'text/csv' });
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'ABEDILOOP_Results.csv';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                window.URL.revokeObjectURL(url);
+            }
+
+            // ─── message handler ───
+            function handleMessage(msg) {
+                console.log('[WS] ←', msg.type, msg);
+
+                switch (msg.type) {
+
+                    case 'sound': {
+                        // Play the requested sound event
+                        playSound(msg.event);
+                        break;
+                    }
+
+                    case 'state': {
+                        const s = msg.data;
+
+                        // ─── SYNC GLOBAL PLAYER NAMES FROM FIRMWARE ───
+                        if (s.player1 && s.player1.name) {
+                            player1Name = s.player1.name;
+                        }
+                        if (s.player2 && s.player2.name) {
+                            player2Name = s.player2.name;
+                        }
+
+                        if (s.player1) {
+                            gameState.player1.elapsed = s.player1.elapsed || 0;
+                            gameState.player1.remaining = s.player1.remaining || 60;
+                            gameState.player1.touches = s.player1.touches || 0;
+                            gameState.player1.status = s.player1.status || 'waiting';
+                            gameState.player1.position = s.player1.position || null;
+                        }
+                        if (s.player2) {
+                            gameState.player2.elapsed = s.player2.elapsed || 0;
+                            gameState.player2.remaining = s.player2.remaining || 60;
+                            gameState.player2.touches = s.player2.touches || 0;
+                            gameState.player2.status = s.player2.status || 'waiting';
+                            gameState.player2.position = s.player2.position || null;
+                        }
+                        gameState.activePlayer = s.activePlayer || null;
+                        gameState.gamePhase = s.gamePhase || 'idle';
+                        gameState.winner = s.winner || null;
+                        gameState.runner = s.runner || null;
+                        gameState.resetVisible = s.resetVisible || false;
+                        // Best score fields
+                        gameState.bestPlayerName = s.bestPlayerName || '—';
+                        gameState.bestTouches = s.bestTouches || 0;
+
+                        // ─── UPDATE LARGE TIMER ───
+                        if (gameState.activePlayer === '1') {
+                            largeTimer.textContent = Math.ceil(gameState.player1.remaining);
+                        } else if (gameState.activePlayer === '2') {
+                            largeTimer.textContent = Math.ceil(gameState.player2.remaining);
+                        } else {
+                            // Fallback to P1's remaining if idle/ready
+                            largeTimer.textContent = Math.ceil(gameState.player1.remaining);
+                        }
+
+                        updateUI();
+                        break;
+                    }
+
+                    case 'touch': {
+                        const player = msg.player; // '1' or '2'
+                        const count = msg.count;
+                        if (player === '1') {
+                            gameState.player1.touches = count;
+                            touchesP1.textContent = count;
+                        } else if (player === '2') {
+                            gameState.player2.touches = count;
+                            touchesP2.textContent = count;
+                        }
+                        touchFlash.classList.add('active');
+                        setTimeout(() => touchFlash.classList.remove('active'), 80);
+                        break;
+                    }
+
+                    case 'timer': {
+                        const player = msg.player;
+                        const remaining = msg.remaining;
+                        const elapsed = msg.elapsed;
+                        
+                        // ─── UPDATE LARGE TIMER ───
+                        largeTimer.textContent = Math.ceil(remaining);
+
+                        if (player === '1') {
+                            gameState.player1.remaining = remaining;
+                            gameState.player1.elapsed = elapsed;
+                            remainingP1.textContent = Math.ceil(remaining);
+                            remainingP1.classList.toggle('warning', remaining <= 10 && remaining > 0);
+                        } else if (player === '2') {
+                            gameState.player2.remaining = remaining;
+                            gameState.player2.elapsed = elapsed;
+                            remainingP2.textContent = Math.ceil(remaining);
+                            remainingP2.classList.toggle('warning', remaining <= 10 && remaining > 0);
+                        }
+                        break;
+                    }
+
+                    case 'status': {
+                        // Status updates no longer needed
+                        break;
+                    }
+
+                    case 'phase': {
+                        gameState.gamePhase = msg.phase;
+                        gameState.activePlayer = msg.activePlayer || null;
+                        updateGameStateLabel();
+                        
+                        const canPlay = (gameState.gamePhase === 'p1_ready' || gameState.gamePhase === 'p2_ready');
+                        const isPlaying = (gameState.gamePhase === 'p1_playing' || gameState.gamePhase === 'p2_playing');
+                        const isDone = gameState.gamePhase === 'done';
+                        
+                        if (isDone) {
+                            btnPlay.innerHTML = '<img src="/download-icon.png" alt="Download" style="width: 18px; height: 18px; margin-right: 8px; vertical-align: middle;"> DOWNLOAD RESULTS';
+                            btnPlay.disabled = false;
+                            btnPlay.classList.remove('pulse');
+                        } else {
+                            btnPlay.disabled = !(canPlay && !isPlaying && !isDone);
+                            btnPlay.textContent = (isPlaying ? '⏳' : '▶ PLAY');
+                            btnPlay.classList.toggle('pulse', !btnPlay.disabled && !isDone);
+                        }
+                        break;
+                    }
+
+                    case 'winner': {
+                        gameState.winner = msg.winner;
+                        gameState.runner = msg.runner;
+                        gameState.gamePhase = 'done';
+                        gameState.resetVisible = true;
+                        
+                        let posP1 = '—', posP2 = '—';
+                        let statusP1Text = 'Finished', statusP2Text = 'Finished';
+                        let classP1 = 'finished', classP2 = 'finished';
+
+                        // Check for Draw (winner null)
+                        if (msg.winner === null) {
+                           posP1 = 'DRAW';
+                           posP2 = 'DRAW';
+                           statusP1Text = 'Draw';
+                           statusP2Text = 'Draw';
+                           classP1 = 'draw';
+                           classP2 = 'draw';
+                        } else if (msg.winner === '1') {
+                           posP1 = 'WINNER';
+                           posP2 = '2nd';
+                           statusP1Text = 'Winner';
+                           statusP2Text = 'Runner';
+                           classP1 = 'winner';
+                           classP2 = 'runner';
+                        } else if (msg.winner === '2') {
+                           posP1 = '2nd';
+                           posP2 = 'WINNER';
+                           statusP1Text = 'Runner';
+                           statusP2Text = 'Winner';
+                           classP1 = 'runner';
+                           classP2 = 'winner';
+                        }
+                        
+                        gameState.player1.position = posP1;
+                        gameState.player2.position = posP2;
+                        
+                        positionP1.textContent = posP1;
+                        positionP2.textContent = posP2;
+                        positionRow.style.display = 'flex';
+                        
+                        updateGameStateLabel();
+
+                        // ─── SHOW WINNER POP-UP ───
+                        let winnerMsg = '';
+                        if (msg.winner === null) {
+                            winnerMsg = 'DRAW';
+                        } else if (msg.winner === '1') {
+                            winnerMsg = `${player1Name || 'Player 1'} WON`;
+                        } else {
+                            winnerMsg = `${player2Name || 'Player 2'} WON`;
+                        }
+                        
+                        // Only reset the timer if the message is different from the last one
+                        if (winnerMsg !== lastWinnerText) {
+                            lastWinnerText = winnerMsg;
+                            winnerText.textContent = winnerMsg;
+                            winnerPopup.classList.remove('hidden');
+
+                            // Clear any existing timeout to prevent multiple timers
+                            if (window.winnerTimeout) clearTimeout(window.winnerTimeout);
+                            // Set a new timer to hide the popup in 10 seconds
+                            window.winnerTimeout = setTimeout(() => {
+                                winnerPopup.classList.add('hidden');
+                                window.winnerTimeout = null;
+                            }, 10000);
+                        } else {
+                            // Duplicate message received, just ensure it's visible, do NOT reset the timer
+                            winnerPopup.classList.remove('hidden');
+                        }
+                        
+                        // Change play button to Download Results with image
+                        btnPlay.innerHTML = '<img src="/download-icon.png" alt="Download" style="width: 18px; height: 18px; margin-right: 8px; vertical-align: middle;"> DOWNLOAD RESULTS';
+                        btnPlay.disabled = false;
+                        btnPlay.classList.remove('pulse');
+                        
+                        btnReset.classList.remove('hidden');
+                        btnReset.textContent = '⟳ Reset Game';
+                        break;
+                    }
+
+                    case 'login_response': {
+                        if (msg.success) {
+                            const player = msg.player; // '1' or '2'
+                            myPlayerId = player; // Store for connection fallback
+
+                            if (player === '1') {
+                                // Step 1 success
+                                player1Name = playerNameInput1.value.trim() || 'Player 1';
+                                loginStage1.classList.add('hidden');
+                                loginStage2.classList.remove('hidden');
+                                playerNameInput2.focus();
+                                loginBtn2.disabled = false;
+                                // Update header name immediately
+                                updatePlayerNames();
+                            } else if (player === '2') {
+                                // Step 2 success - both logged in!
+                                player2Name = playerNameInput2.value.trim() || 'Player 2';
+                                updatePlayerNames();
+                                loginScreen.classList.add('hidden');
+                                scoreboard.classList.add('visible');
+                                updateUI();
+                                // Start background music when scoreboard appears
+                                startBackgroundMusic();
+                                // ─── SHOW LARGE TIMER AFTER LOGIN ───
+                                largeTimer.classList.remove('hidden');
+                            }
+                        } else {
+                            loginError.textContent = msg.message || 'Registration failed';
+                            loginError.classList.remove('hidden');
+                            
+                            // Re-enable the active button
+                            if(!loginStage1.classList.contains('hidden')) {
+                                loginBtn1.disabled = false;
+                                playerNameInput1.focus();
+                            } else {
+                                loginBtn2.disabled = false;
+                                playerNameInput2.focus();
+                            }
+                        }
+                        break;
+                    }
+
+                    case 'reset': {
+                        gameState = {
+                            player1: { elapsed: 0, remaining: 60, touches: 0, status: 'waiting', position: null },
+                            player2: { elapsed: 0, remaining: 60, touches: 0, status: 'waiting', position: null },
+                            activePlayer: null,
+                            gamePhase: 'idle',
+                            winner: null,
+                            runner: null,
+                            resetVisible: false,
+                            bestPlayerName: '—',
+                            bestTouches: 0
+                        };
+                        myPlayerId = null;
+                        player1Name = 'Player 1';
+                        player2Name = 'Player 2';
+                        updatePlayerNames();
+                        
+                        // Reset login stages
+                        loginStage1.classList.remove('hidden');
+                        loginStage2.classList.add('hidden');
+                        playerNameInput1.value = '';
+                        playerNameInput2.value = '';
+                        loginError.classList.add('hidden');
+                        loginBtn1.disabled = false;
+                        loginBtn2.disabled = false;
+                        
+                        loginScreen.classList.remove('hidden');
+                        scoreboard.classList.remove('visible');
+
+                        // ─── HIDE WINNER POP-UP AND RESET TIMER ───
+                        if (window.winnerTimeout) clearTimeout(window.winnerTimeout);
+                        window.winnerTimeout = null;
+                        lastWinnerText = ''; // Reset the stored text
+                        winnerPopup.classList.add('hidden');
+                        largeTimer.classList.add('hidden'); // Hide timer when going back to login
+                        largeTimer.textContent = '60';
+                        
+                        updateUI();
+                        break;
+                    }
+
+                    default: {
+                        // ignore unknown
+                    }
+                }
+            }
+
+            // ─── login forms ───
+            loginForm1.addEventListener('submit', function(e) {
+                e.preventDefault();
+                // Ensure audio context is active (user interaction)
+                ensureAudioContext();
+                startBackgroundMusic(); // Trigger background music on form submit
+                const name = playerNameInput1.value.trim();
+                const level = parseInt(levelSelect.value);
+                if (!name) {
+                    loginError.textContent = 'Please enter Player 1 name';
+                    loginError.classList.remove('hidden');
+                    return;
+                }
+                loginError.classList.add('hidden');
+                loginBtn1.disabled = true;
+                send({ type: 'login', playerName: name, level: level });
+                if (!isConnected) {
+                    loginError.textContent = 'Connecting to ESP32…';
+                    loginError.classList.remove('hidden');
+                    loginBtn1.disabled = false;
+                }
+            });
+
+            loginForm2.addEventListener('submit', function(e) {
+                e.preventDefault();
+                ensureAudioContext();
+                startBackgroundMusic(); // Trigger background music on form submit
+                const name = playerNameInput2.value.trim();
+                if (!name) {
+                    loginError.textContent = 'Please enter Player 2 name';
+                    loginError.classList.remove('hidden');
+                    return;
+                }
+                loginError.classList.add('hidden');
+                loginBtn2.disabled = true;
+                send({ type: 'login', playerName: name });
+                if (!isConnected) {
+                    loginError.textContent = 'Connecting to ESP32…';
+                    loginError.classList.remove('hidden');
+                    loginBtn2.disabled = false;
+                }
+            });
+
+            // ─── play button ───
+            btnPlay.addEventListener('click', function() {
+                ensureAudioContext(); // user interaction
+                startBackgroundMusic(); // Ensure background music starts
+                if (btnPlay.disabled) return;
+                if (gameState.gamePhase === 'done') {
+                    sendDownloadResults(); // Fixed typo
+                } else {
+                    sendPlay();
+                }
+            });
+
+            // ─── reset button ───
+            btnReset.addEventListener('click', function() {
+                if (btnReset.classList.contains('hidden')) return;
+                sendReset();
+            });
+
+            // ─── init ───
+            function init() {
+                connectWebSocket();
+                loginScreen.classList.remove('hidden');
+                scoreboard.classList.remove('visible');
+                loginStage1.classList.remove('hidden');
+                loginStage2.classList.add('hidden');
+                updateUI();
+                updatePlayerNames();
+                setTimeout(() => playerNameInput1.focus(), 300);
+                
+                // Global fallback: first click anywhere on the page triggers background music
+                document.addEventListener('click', startBackgroundMusic, { once: true });
+                
+                // Resume music if the user switches tabs and comes back
+                document.addEventListener('visibilitychange', function() {
+                    if (!document.hidden && bgMusic && bgMusic.paused && bgMusicStarted) {
+                        bgMusic.play().catch(e => console.log('Could not resume background music'));
+                    }
+                });
+            }
+
+            document.addEventListener('visibilitychange', function() {
+                if (!document.hidden && (!ws || ws.readyState !== WebSocket.OPEN)) {
+                    if (!isConnected) {
+                        scheduleReconnect();
+                    }
+                }
+            });
+
+            window.addEventListener('beforeunload', function() {
+                if (ws) {
+                    ws.close();
+                }
+            });
+
+            init();
+
+        })();
+    </script>
+
+</body>
+</html>

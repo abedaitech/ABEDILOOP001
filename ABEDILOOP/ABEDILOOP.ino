@@ -1,6 +1,6 @@
 /*
  * =====================================================
- * ABEDILOOP WIRELOOP GAME - FINAL (Best Score + Client Sound)
+ * ABEDILOOP001
  * =====================================================
  * Touch detection: wire pin (GPIO 13) is OUTPUT LOW,
  * probe pin (GPIO 12) is INPUT_PULLUP.
@@ -10,6 +10,8 @@
  * WiFi AP: ABEDILOOP / Password: 12345678
  * WebSocket on port 81, HTTP on port 80.
  * =====================================================
+ * DNS redirection added: any domain resolves to 192.168.4.1
+ * =====================================================
  */
 
 #include <WiFi.h>
@@ -17,6 +19,7 @@
 #include <ArduinoJson.h>
 #include <ESPAsyncWebServer.h>
 #include <LittleFS.h>
+#include <DNSServer.h>  
 
 // =====================================================
 // CONFIGURATION
@@ -42,6 +45,7 @@ const char* password = "12345678";
 
 WebSocketsServer webSocket = WebSocketsServer(81, "/ws");
 AsyncWebServer server(80);
+DNSServer dnsServer;          // <-- ADDED DNS server object
 
 struct PlayerData {
   int touches = 0;
@@ -614,6 +618,11 @@ void setup() {
   Serial.print("SSID: "); Serial.println(ssid);
   Serial.print("Password: "); Serial.println(password);
 
+  // ---------- DNS server start ----------
+  dnsServer.start(53, "*", IP);   // respond to any domain with our IP
+  Serial.println("DNS server active: any domain name resolves to " + IP.toString());
+  // -------------------------------------
+
   webSocket.begin();
   webSocket.onEvent(webSocketEvent);
   Serial.println("WebSocket on port 81, path /ws");
@@ -637,6 +646,7 @@ void setup() {
 }
 
 void loop() {
+  dnsServer.processNextRequest();   // <-- ADDED: handle DNS queries
   webSocket.loop();
   handleWireTouch();
   updateTimer();

@@ -1,6 +1,6 @@
 /*
  * =====================================================
- * ABEDILOOP001
+ * ABEDILOOP WIRELOOP GAME - FINAL (Best Score + Client Sound)
  * =====================================================
  * Touch detection: wire pin (GPIO 13) is OUTPUT LOW,
  * probe pin (GPIO 12) is INPUT_PULLUP.
@@ -19,7 +19,7 @@
 #include <ArduinoJson.h>
 #include <ESPAsyncWebServer.h>
 #include <LittleFS.h>
-#include <DNSServer.h>  
+#include <DNSServer.h>   // <-- ADDED for DNS redirection
 
 // =====================================================
 // CONFIGURATION
@@ -29,7 +29,7 @@
 #define CONTINUOUS_TOUCH_INTERVAL 1000 // ms – count an extra touch every second while held
 #define MAX_RESULTS 50               // Keep last 50 games in memory
 
-const char* ssid = "ABEDILOOP";
+const char* ssid = "ABEDILOOP1";
 const char* password = "12345678";
 
 #define PIN_WIRE       13   // OUTPUT LOW (copper wire)
